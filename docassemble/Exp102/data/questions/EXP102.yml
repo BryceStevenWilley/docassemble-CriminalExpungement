@@ -74,11 +74,9 @@ objects:
 sections:
   - EXP102_intro: Introduction
   - i_understand: Instructions
-  #- defendant_name: Personal Information
   - defendant_name: Name
   - other_name: Additional Names
   - birthdate: Birthdate
-  - notice_of_hearing: Notice of Hearing
   - county_of_residence: County of Residence
   - address: Address
   - prior_address: Address History
@@ -91,6 +89,8 @@ sections:
   - is_ofp: Protective Order
   - personal_improvement: Personal Rehabilitation
   - additional_requests: Additional Requests
+  - mitigating_aggravating_factors: Mitigating or Aggravating Factors
+  - notice_of_hearing: Notice of Hearing
   - filing_court: Filing Court
   - contact_info: Contact Information
   #- review_EXP102: Review your answers
@@ -115,37 +115,37 @@ code: |
   if other_name == True:
     alias_name.gather()
   birthdate
-  trial_court_county_1
-  hearing_type
-  if "'hearing_type_zoom' in hearing_type":
-    zoom_id
-  #this is still taking me to the zoom details page. need to fix this second part of the logic.
-  elif "'hearing_type_in_person' in hearing_type":
-    trial_court_address_on_one_line
-  #if hearing_type_in_person == True:
-  #  courtroom number
   county_of_residence
-  #the_county
   users[0].address.address
-  if prior_address == False:
+  if prior_address == False: 
     reason_for_expungement
   if prior_address == True:
     location.gather()
   reason_for_expungement
   if prior_record == False:
-    prior_expungement_requests
+    past_request
   if prior_record == True: 
     criminal_history.gather()
-  prior_expungement_requests
+  if past_request == "past_request_yes":
+    prior_expungement_requests
+  else:
+    qualify_because
   qualify_because
   offense_to_expunge
-  if identifiable_victim == False:
+  if identifiable_victim == "identifiable_victim_no":
     protective_order
-  if identifiable_victim == True:
+  else:
     victim_info.gather()
   protective_order
   personal_improvement
   additional_requests
+  mitigating_aggravating_factors
+  trial_court_county_1
+  hearing_type
+  if hearing_type == "hearing_type_zoom":
+    zoom_id
+  else:
+    trial_court_address_on_one_line
   my_court
   the_county
   display_court
@@ -194,7 +194,7 @@ question: |
 subquestion: |
   Read the Instructions on the next page carefully before completing this form. 
   
-  Filing to expunge a criminal record is a complicated procedure. If you have any questions or are in   need of more assistance, you should <a href="https://mncourts.gov/Help-Topics/Find-a-Lawyer.aspx" title="Find a Lawyer">Find a Lawyer.</a> The court administrator’s office cannot give you legal advice. 
+  Filing to expunge a criminal record is a complicated procedure. If you have any questions or are in need of more assistance, you should <a href="https://mncourts.gov/Help-Topics/Find-a-Lawyer.aspx" title="https://mncourts.gov/Help-Topics/Find-a-Lawyer.aspx">Find a Lawyer.</a> The court administrator’s office cannot give you legal advice. 
 
   You may also want to view the “What is Criminal Expungement” video, as well as the tutorial on how to complete the expungement forms. These materials are available on the Minnesota Judicial Branch website at <a href="https://www.mncourts.gov/" title="https://www.mncourts.gov">www.mncourts.gov</a> under HelpTopics / Criminal Expungement. Contact a <a href="https://www.mncourts.gov/selfhelp" title="Self-Help Center">Self-Help Center</a> if you have questions about these instructions or the criminal expungement process. 
 section: EXP102_intro
@@ -354,12 +354,13 @@ sets:
     - users[0].name.first
     - users[0].name.last
     - users[0].name.middle
-    - users[0].name.suffix
+    #- users[0].name.suffix
 question: |
-  What is your name?
+  What is your full name?
 fields:
   - code: |
       users[0].name_fields()
+  # Can I limit this to not include the suffix field? This field does not exist in the PDF.
 section: defendant_name
 ---
 on change: 
@@ -370,7 +371,7 @@ on change:
 ---
 id: Defendent alias name
 question: |
-  Have you gone by any other names?
+  Do you have any other legal names or aliases you have been known as?
 yesno: other_name
 section: other_name
 ---
@@ -397,129 +398,6 @@ fields:
     datatype: BirthDate
     max: ${ today() }
 section: birthdate
----
-id: Notice of Hearing
-continue button field: notice_of_hearing
-question: |
-  Notice of Hearing
-subquestion: |
-  Notice To Law Enforcement/Government Agency/Prosecutor: Any objection to expungement in this case   shall be filed with the court as soon as possible, and within 60 days.
-  
-  You can obtain a hearing date from Court Administration to be inserted in this notice. This date must be more than 60 days from the date notice is mailed plus 3 days for mailing. 
-fields:
-   - "County": trial_court_county_1
-     code: sorted(the_courts.county_list())
-     maxlength: 37
-   - "Judicial District": trial_court_district
-     hint: e.g. 1st
-     help: |
-       There are 10 judicial districts in Minnesota.
-       **1st**: McLeod, Sibley, Carver, Scott, Dakota, Le Sueur, Goodhue
-       **2nd**: Ramsey    
-       **3rd**: Rice, Waseca, Steele, Dodge, Olmsted, Wabasha, Winona, Freeborn, Mower, Fillmore, Houston
-       **4th**: Hennepin
-       **5th**: Lincoln, Lyon, Redwood, Brown, Nicollet, Pipestone, Murray, Cottonwood, Watonwan, Blue Earth, Rock, Nobles, Jackson, Martin, Faribault
-       **6th**: St. Louis, Lake, Cook, Carlton
-       **7th**: Clay, Becker, Otter Tail, Wadena, Douglas, Todd, Morrison, Mille Lacs, Stearns, Benton
-       **8th**: Wilkin, Grant, Traverse, Big Stone, Stevens, Pope, Swift, Lac qui Parle, Kandiyohi, Chippewa, Meeker, Yellow Medicine, Renville
-       **9th**: Kittson, Roseau, Lake of the Woods, Marshall, Beltrami, Koochiching, Pennington, Red Lake, Poke, Clearwater, Norman, Mahnomen, Hubbard, Cass, Itasca, Crow Wing, Aitkin
-       **10th**: Pine, Kanabec, Sherburne, Isanti, Chisago, Anoka, Wright, Washington
-     maxlength: 21
-   - "Court File Number": docket_number
-     maxlength: 21
-   - "Hearing date": hearing_date
-     datatype: date
-   - "Hearing time": hearing_time
-     choices:
-       - 08:00 
-       - 08:15 
-       - 08:30 
-       - 08:45 
-       - 09:00 
-       - 09:15 
-       - 09:30 
-       - 09:45 
-       - 10:00 
-       - 10:15 
-       - 10:30 
-       - 10:45 
-       - 11:00 
-       - 11:15 
-       - 11:30 
-       - 11:45 
-       - 12:00 
-       - 12:15 
-       - 12:30 
-       - 12:45 
-       - 01:00 
-       - 01:15 
-       - 01:30 
-       - 01:45 
-       - 02:00 
-       - 02:15 
-       - 02:30 
-       - 02:45 
-       - 03:00 
-       - 03:15 
-       - 03:30 
-       - 03:45 
-       - 04:00 
-       - 04:15 
-       - 04:30 
-   - "a.m./p.m.": am_pm
-     datatype: checkboxes
-     choices:
-       - a.m.
-       - p.m.
-     minlength: 1
-   #- "The hearing will be held:": hearing_type
-   #  datatype: checkboxes
-   #  choices:
-   #    - By Zoom
-   #    - In person
-   #  minlength: 1
-section: notice_of_hearing
----
-id: hearing_type
-question: |
-  The hearing will be:
-fields:
-  - no label: hearing_type
-    datatype: checkboxes
-    choices:
-      - By Zoom: hearing_type_zoom
-      - In Person: hearing_type_in_person
-    none of the above: False
----
-id: zoom_details
-question: |
-  Zoom Hearing Details
-subquestion: |
-  Please enter the details for your Zoom hearing.
-fields:
-  - Zoom Meeting ID: zoom_id
-    datatype: text
-    show if: 
-      code: "'hearing_type_zoom' in hearing_type"
-  - Passcode: zoom_passcode
-    datatype: text
-    show if: 
-      code: "'hearing_type_zoom' in hearing_type"
----
-id: in_person_details
-question: |
-  In-Person Hearing Details
-subquestion: |
-  Please enter the details for your in-person hearing.
-fields:
-  - Courthouse Address: trial_court_address_on_one_line
-    datatype: text
-    show if: 
-      code: "'hearing_type_in_person' in hearing_type"
-  - Courtroom Number: courtroom_number
-    datatype: text
-    show if: 
-      code: "'hearing_type_in_person' in hearing_type"
 ---
 id: County
 question: |
@@ -555,13 +433,9 @@ code: |
 ---
 id: Prior Address
 question: |
-  Do you have any prior addresses to add?
+  Are there other addresses you have lived at since the date of the offense for which you are seeking an expungement?
 yesno: prior_address
----
-id: this block appears to do nothing..
-question: |
-  Do you have any prior addresses to add?
-yesno: location.there_are_any
+section: prior_address
 ---
 question: |
   What is the address of the
@@ -575,20 +449,28 @@ fields:
   - State: location[i].state
     code: |
       states_list()
-  - Zip: location[i].postal_code
+  - Zip: location[i].zip 
     required: False
 ---
+#id: this block appears to do nothing..
+#question: |
+#  Do you have any others to add?
+#yesno: location.there_are_any
+---
 question: |
-  Would you like to add another location?
+  Would you like to add another address?
 yesno: location.there_is_another
-section: prior_address
 ---
 id: Reason for Expungement
 Continue button field: reason_for_expungment
 question: |
   I am seeking expungement because: 
 subquestion: |
-  Include whether expungement is sought for employment, housing, or licensure purposes, the statutory or other legal authority under which expungement is sought, and state in   detail and with specifics why expungement should be granted.
+  Include the following information:
+  
+  - Whether you are asking for an expungement for employment, housing, or licensure reasons;
+  - The statutory or other legal authority under which you are seeking an expungement; and
+  - Why an expungement should be granted (give specific details).
 fields:
   - "no label": reason_for_expungement
     input type: area
@@ -607,20 +489,34 @@ code: |
 ---
 question: |
   Do you have a prior criminal record?
+subquestion: |
+  Minnesota law requires you to give the full record of all your criminal convictions for misdemeanors, gross misdemeanors, or felonies; and criminal charges (including all criminal charges that have been continued for dismissal, stayed for adjudication, or have been the subject of pretrial diversion).
+#yesno: criminal_history.there_are_any
 yesno: prior_record
 section: prior_record
 ---
+code: |
+  criminal_history.table
+  #criminal_history.object_type = Thing
+  criminal_history.gather()
+---
+#use the table block to collect this data https://docassemble.org/docs/initial.html#table
+#continue button: criminal_history
 question: |
-  Criminal History
+  Criminal History 
 subquestion: |
-  List your criminal record including all charges, convictions, stays of adjudication or imposition of sentence and pending actions for misdemeanors, gross misdemeanors or felonies in this state, another state, federal court, or a foreign country, whether the conviction occurred before or after the offense for which expungement is sought.
+  ${ criminal_history.table }
+  Give the following details about your criminal record (include information from Minnesota and any other state, federal court, and foreign countries):
   
-  **List the ${ ordinal(i) } crime:**
+  - All charges, convictions, stays of adjudication or impositions of sentence, whether the conviction happened before or after the offense for which you are seeking expungement; and
+  - All pending charges or actions for misdemeanors, gross misdemeanors, or felonies.
+  
+#  **List the ${ ordinal(i) } crime:**
 fields:
   - Case Number: criminal_history[i].docket_number_2
   - County: criminal_history[i].trial_court_county_2
     code: |
-      sorted(the_courts.county_list())
+      sorted(the_courts.county_list()) #need to add an Other option here somehow - users might have cases outside of MN to add here.
   - State: criminal_history[i].court_state_0
     code: states_list()
   - Charge type: criminal_history[i].charge_type_0 
@@ -849,6 +745,7 @@ fields:
       - Warning Subject of Surveillance or Search
       - Wildfire Arson
       - Wrongful Employment at a Child Care Center
+      - Other #can I had a text field to this?
   - Offense date: criminal_history[i].offense_date_1
     datatype: date
     max: ${ today() }
@@ -857,22 +754,33 @@ fields:
   - Conviction date: criminal_history[i].conviction_date_1
     datatype: date
     max: ${ today() }
+    required: False
+#    #consider making this conditional on whether conviction = Yes and hide if #conviction = No.
 ---
-question: |
-  Do you have any others to add?
-yesno: criminal_history.there_are_any
----
+#It appears that this block is not doing anything - it's skipping over this to criminal_history.there_is_another
+#question: |
+#  Do you have any others to add?
+#yesno: criminal_history.there_are_any
+#---
 question: |
   Are there any others?
 yesno: criminal_history.there_is_another
 ---
 id: Prior Expungement Requests 
-Continue button field: prior_expungement_requests
+Continue button field: past_request
+question: |
+  Have you ever asked for an expungement, pardon, or sealing of a criminal record before (whether for this offense or for any other offense, and whether it was granted or not)?
+fields: 
+  no label: past_request
+  datatype: radio
+  choices:
+    Yes: past_request_yes
+    No: past_request_no
+---
 question: |
   Prior Expungement Requests
 subquestion: |
-  List all prior requests for expungement, pardon or sealing of a criminal record, whether for this
-  offense or for any other offense, whether granted or not. Write "N/A" if you have not made a prior     expungement request.
+  list each prior request for an expungement, pardon, or sealing of a criminal record you have made:
 fields: 
   - "no label": prior_expungement_requests
     required: True
@@ -882,51 +790,272 @@ section: prior_expungement_requests
 id: I qualify for expungement because
 Continue button field: qualify_because
 question: |
-  I qualify for expungement because:
+  Why do you qualify for an expungement?
 fields:
-  - "A criminal case against me for a controlled substance violation has been dismissed and and the proceedings have been discharged": is_dismissed
+  - "A criminal case against you for a controlled substance violation has been dismissed and the proceedings have been discharged. [Use Order Concerning Sealing/Expunging of Record - Minn. Stat. § 609A.02, subd. 1 or 2 (court form EXP106).]": is_dismissed
     datatype: yesno
-  - "I was certified or referenced for prosecution as an adult for a crime I committed when I was a juvenile": is_juvenile
+  - "You were certified or referenced for prosecution as an adult for a crime you committed when you were a juvenile. [Use Order Concerning Sealing/Expunging of Record - Minn. Stat. § 609A.02, subd. 1 or 2 (court form EXP106).]": is_juvenile
     datatype: yesno
-  - "A criminal matter was resolved in my favor": is_expunged
+  - "A criminal matter was resolved in your favor. [Use Order Concerning Sealing/Expunging of Records - Minn. Stat. § 609A.02, subd. 3 (court form EXP105).]": is_expunged
     datatype: yesno
-  - "I successfully completed the terms of a diversion program or stay of adjudication and have not been charged with a new crime for at least one year since completion of the diversion program or stay of adjudication": is_programming
+  - "You successfully completed the terms of a diversion program or stay of adjudication, and you have not been charged with a new crime for at least one year since completion of the diversion program or stay of adjudication. [Use Order Concerning Sealing/Expunging of Records - Minn. Stat. § 609A.02, subd. 3 (court form EXP105).]": is_programming
     datatype: yesno
-  - "I was convicted of or received a stayed sentence for a petty misdemeanor or misdemeanor and have not been convicted of a new crime for at least two years since discharge of the sentence for the crime": is_petty_misdemeanor
+  - "You were convicted of a petty misdemeanor or misdemeanor, or the sentence imposed was within the limits provided by law for a misdemeanor, and you have not been convicted of a new crime for at least two years since discharge of the sentence for the crime. [Use Order Concerning Sealing/Expunging of Records - Minn. Stat. § 609A.02, subd. 3 (court form EXP105).]": is_petty_misdemeanor
     datatype: yesno
-  - "I was convicted of or received a stayed sentence for a gross misdemeanor and have not been convicted of a new crime for at least four years since discharge of the sentence for the crime": is_gross_misdemeanor
+  - "You were convicted of a gross misdemeanor, or the sentence imposed was within the limits provided by law for a gross misdemeanor, and you have not been convicted of a new crime for at least three years since discharge of the sentence for the crime. [Use Order Concerning Sealing/Expunging of Records - Minn. Stat. § 609A.02, subd. 3 (court form EXP105)].": is_gross_misdemeanor
     datatype: yesno
-  - "I was convicted of or received a stayed sentence for a felony violation of an offense listed in Minn. Stat. § 609A.02, subd. 3(b), and have not been convicted of a new crime for at least five years since discharge of the sentence for the crime": is_felony
+  - "You were convicted of a gross misdemeanor that is deemed to be for a misdemeanor pursuant to Minn. Stat. § 609.13, subd. 2(2), and you have not been convicted of a new crime for at least three years since discharge of the sentence for the crime. [Use Order Concerning Sealing/Expunging of Records - Minn. Stat. § 609A.02, subd. 3 (court form EXP105)].": is_gross_misdemeanor_deemed_misd
     datatype: yesno
-  - "I was convicted of an offense that does not qualify for expungement under Minn. Stat. § 609A.02, subd. 3, but I have rehabilitated myself. The benefit to me outweighs the disadvantage to the public and the burden on the court": is_not_expungeable
+  - "You were convicted of a felony violation of Minn. Stat. § 152.025, and you have not been convicted of a new crime for at least four years since discharge of the sentence for the crime. [Use Order Concerning Sealing/Expunging of Records - Minn. Stat. § 609A.02, subd. 3 (court form EXP105)].": is_felony_152
+    datatype: yesno
+  - "You were convicted of a felony that is deemed to be for a gross misdemeanor or misdemeanor pursuant to Minn. Stat. § 609.13, subd. 1(2), and I have not been convicted of a new crime for at least five years since discharge of the sentence for the crime. [Use Order Concerning Sealing/Expunging of Records - Minn. Stat. § 609A.02, subd. 3 (court form EXP105)].": is_felony_deemed_misd
+    datatype: yesno
+  - "You were convicted of a felony violation of an offense listed in Minn. Stat. § 609A.02, subd. 3(b), and have not been convicted of a new crime for at least four years since discharge of the sentence for the crime. [Use Order Concerning Sealing/Expunging of Records - Minn. Stat. § 609A.02, subd. 3 (court form EXP105)].": is_felony
+    datatype: yesno
+  - "You were convicted of an offense that does not qualify for expungement under Minn. Stat. § 609A.02, subd. 3, but you believe you have rehabilitated yourself. You believe that the benefit to you outweighs the disadvantage to the public and the burden on the court. [Use Findings of Fact, Conclusions of Law and Order to Seal/Expunge Judicial Records Only (court form EXP107).]": is_not_expungeable
     datatype: yesno
 validation code: |
-  if not (is_dismissed or is_juvenile or is_expunged or is_programming or is_petty_misdemeanor or is_gross_misdemeanor or is_felony or is_not_expungeable):
+  if not (is_dismissed or is_juvenile or is_expunged or is_programming or is_petty_misdemeanor or is_gross_misdemeanor or is_gross_misdemeanor_deemed_misd or is_felony_152 or is_felony_deemed_misd or is_felony or is_not_expungeable):
     validation_error(word("You need to select at least one item."))
 section: qualify_because
 ---
 id: Offense I want to expunge
 Continue button field: offense_to_expunge
 question: |
-  The details of the offense I want to expunge are:
+  What is the offense you want to expunge?
 fields:
+  - "Case #": docket_number
   - "Jurisdiction / City where the offense occurred": offense_address_city
     maxlength: 34
   - "Type of Offense": offense_type
+    choices:
+    - Abduction 
+    - Abuse of Toxic Substanc
+    - Adulteration 
+    - Adulteration by Bodily Fluid
+    - Adultery
+    - Aggravated Forgery
+    - Aggravated Robbery
+    - Aiding an Offender
+    - Arson in the First Degree
+    - Arson in the Second Degree
+    - Arson in the Third Degree
+    - Arson in the Fourth Degree
+    - Arson in the Fifth Degree
+    - Assault in the First Degree
+    - Assault in the Second Degree
+    - Assault in the Third Degree
+    - Assault in the Fourth Degre
+    - Assault of Unborn Child in the First Degree
+    - Assault of Unborn Child in the Second Degree
+    - Assault of Unborn Child in the Third Degree
+    - Assaulting or Harming Police Horse
+    - Attempt to Coerce
+    - Bestiality
+    - Bigamy
+    - Bribery
+    - Bribery of Participant or Official in Contes
+    - Bringing Stolen Goods Into State
+    - Burglarly
+    - Cellular Telephone Counterfeiting
+    - Check Forgery; Offering Forged Check
+    - Child Torture
+    - Civil Disorder
+    - Coercion
+    - Commercial Bribery
+    - Communication of Sexually Explicit Materials to Children
+    - Computer Crime
+    - Computer Damage
+    - Computer Theft
+    - Concealing Criminal Proceeds
+    - Concealing Identity
+    - Conspiracy
+    - Corruptly Influencing Legislator
+    - Counterfeited Intellectual Property
+    - Counterfeiting of Currency
+    - Crime Committed for Benefit of Gang
+    - Crimes Against Railroad Employees and Property
+    - Crimes Against Vulnerable Adults
+    - Crimes Committed in Furtherance of Terrorism
+    - Crimes Involving Transit; Shooting at Transit Vehicle
+    - Criminal Abuse
+    - Criminal Defamation
+    - Criminal Neglect
+    - Criminal Sexual Conduct in the First Degree
+    - Criminal Sexual Conduct in the Second Degree
+    - Criminal Sexual Conduct in the Third Degree
+    - Criminal Sexual Conduct in the Fourth Degree
+    - Criminal Sexual Conduct in the Fifth Degree
+    - Criminal Sexual Predatory Conduct
+    - Criminal Use of Encryption
+    - Criminal Use of Real Property
+    - Criminal Vehicular Homicide
+    - Criminal Vehicular Operation; Bodily Harm
+    - Criminal Vehicular Operation; Unborn Child
+    - Damage or Theft to Energy Transmission or Telecommunications Equipment
+    - Damage to Property
+    - Damage to Property of Critical Public Service Facilities, Utilities, and Pipelines
+    - Dangerous Weapons
+    - Deceptive or Unfair Trade Practices; Elderly or Disabled Victims
+    - Depriving Another of Custodial or Parental Rights
+    - Disarming Peace Officer
+    - Discharging a Later at an Aircraft
+    - Disorderly Conduct
+    - Disorderly House
+    - Domestic Assault
+    - Domestic Assault by Strangulation
+    - Embezzlement of Public Funds
+    - Emergency Communications; Kidnapping
+    - Engaging in Business of Concealing Criminal Proceeds
+    - Escape from Custody
+    - Event Tickets; Prohibited Acts
+    - Excluded Fires
+    - Explosive and Incendiary Devices
+    - Exposing Domestic Animals to Disease
+    - Exposure of Unused Refrigerator or Container to Children
+    - Facilitating Access to Computer Security System
+    - Failure to Appear
+    - Failure to Pay Over State Funds
+    - Failure to Report
+    - False Certification by Notary Public
+    - False Fire Alarms; Tampering With or Injuring Fire Alarm System
+    - False Imprisonment
+    - False Information to Financial Institution
+    - False Information to News Media
+    - False Tax Statement
+    - False Traffic Signal
+    - Falsely Impersonating Another
+    - Falsely Reporting Child Abuse
+    - Falsely Reporting Crime
+    - Female Genital Mutilation
+    - Financial Exploitation of Vulnerable Adult
+    - Financial Transaction Card Fraud
+    - Firearms; Removal or Alteration of Serial Number
+    - First Degree Burgarly of Dwelling
+    - Fleeing Peace Officer; Motor Vehicle; Other
+    - Forgery
+    - Fornication
+    - Fraud in Obtaining Credit
+    - Fraudulent Drivers Licenses and Identification Cards
+    - Fraudulent or Otherwise Improper Financing Statements
+    - Fraudulent Statements
+    - Funeral or Burial Service; Prohibited Acts
+    - Gambling
+    - Great Bodily Harm Caused by Distribution of Drugs
+    - Harassment; Restraining Order
+    - Harassment; Stalking
+    - Harm Caused by Dog
+    - Identity Theft
+    - Impersonating a Military Service Member, Veteran, or Public Official
+    - Impersonating a Peace Officer
+    - Incest
+    - Injury or Death of Unborn Child in Commission of Crime
+    - Insurance Fraud
+    - Interference With Dead Body; Reporting
+    - Interference With Emergency Communications
+    - Interference With Privacy
+    - Interference With Property in Official Custody
+    - Interfering With Cable Communications Systems
+    - Interfering With Internet Ticket Sales
+    - Issuance of Dishonored Checks
+    - Kidnapping
+    - Killing or Harming Public Safety Dog
+    - Knowing Transfer of Communicable Disease
+    - Labor or Sex Trafficking Crimes
+    - Labor Trafficking
+    - Lawful Gambling Fraud
+    - Leaving State to Evade Establishment of Paternity
+    - Letter, Telegram, or Package; Opening; Harassment
+    - Loitering With Intent to Participate in Prostitution
+    - Machine Guns and Short-Barreled Shotguns
+    - Mail Theft
+    - Malicious Punishment of Child
+    - Manslaughter in the First Degree
+    - Manslaughter in the Second Degree
+    - Manslaughter of Unborn Child in the First Degree
+    - Manslaughter of Unborn Child in the Second Degree
+    - Medical Assistance Fraud
+    - Misconduct of Judicial or Hearing Officer
+    - Misconduct of Junk or Secondhand Dealer
+    - Misconduct of Public Officer or Employee
+    - Misrepresentation of Service Animal
+    - Mistreatment of Persons Confined
+    - Mistreatment of Residents or Patients
+    - Misusing Credit Card to Secure Services
+    - Motor Vehicle Tampering
+    - Murder in the First Degree
+    - Murder in the Second Degree
+    - Murder in the Third Degree
+    - Murder of Unborn Child in the First Degree
+    - Murder of Unborn Child in the Second Degree
+    - Murder of Unborn Child in the Third Degree
+    - Neglect or Endangerment of Child
+    - Negligent Fires; Dangerous Smoking
+    - Negligent Storage of Firearms
+    - Obscene or Harassing Telephone Calls
+    - Obstructing Legal Process, Arrest, or Firefighting
+    - Obtaining Signature by False Pretense
+    - Patrons; Prostitutes; Housing Individuals Engaged in Prostitution
+    - Perjury
+    - Permissive Inference; Firearms in Automobiles
+    - Permitting False Claims Against Government
+    - Permitting Public Nuisance
+    - Physical Interference With Safe Access to Health Care
+    - Possession of Burglarly or Theft Tools
+    - Possession of Code-Grabbing Devices
+    - Possession of Shoplifting Gear
+    - Possession or Sale of Stolen or Counterfeit Check
+    - Precious Metal and Scrap Metal Dealers; Receiving Stolen Property
+    - Presence at Unlawful Assembly
+    - Presenting False Claims to Public Officer or Body
+    - Prostitution and Sex Trafficking
+    - Prostitution Crimes Committed in School or Park Zones
+    - Public Nuisance
+    - Public Office; Illegally Assuming; Nonsurrender
+    - Public Officer; Unauthorized Compensation
+    - Racketeering
+    - Real and Simulated Weapons of Mass Destruction
+    - Receiving Stolen Property
+    - Recording, Filing of Forged Instrument
+    - Release; Failure to Appear
+    - Residential Mortgage Fraud
+    - Riot
+    - Rustling and Livestock Theft
+    - Sale of Nicotine Delivery Products to Persons Under Age 21
+    - Sale of Tobacco to Persons Under Age 21
+    - Sexual Exortion
+    - Simple Robbery
+    - Simulating Legal Process
+    - Sodomy
+    - Soliciation of Children to Engage in Sexual Conduct
+    - Soliciation of Juveniles
+    - Soliciation of Mentally Impaired Persons
+    - Solicitation, Inducement, and Promotion of Prostitution; Sex Trafficking
+    - State Lottery Fraud
+    - Tampering With Witness
+    - Telecommunications and Information Service Fraud
+    - Theft
+    - Threats of Violence
+    - Treason
+    - Trespass
+    - Trespass on Critical Public Service Facility; Utility; or Pipeline
+    - Unauthorized Computer Access
+    - Unauthorized Release of Animals
+    - Unlawful Assembly
+    - Unlawful Conduct With Respect to Documents in Furtherance of Labor or Sex Trafficking
+    - Unlawful Deposit of Garbage, Litter, or Like
+    - Unlawful Ouster or Exclusion
+    - Unlawful Smoking
+    - Use of Drugs to Injure or Facilitate Crime
+    - Use of Ignition Devices
+    - Use of Police Radios During Commission of Crime
+    - Warning Subject of Investigation
+    - Warning Subject of Surveillance or Search
+    - Wildfire Arson
+    - Wrongful Employment at a Child Care Center
+    - Other #can I had a text field to this?
     maxlength: 49
   - "Date of offense": offense_date
-    datatype: date
-    max: ${ today() }
-  - "Outcome": dismissal_Date_of_conviction_or_dismissal_1
-    datatype: checkboxes
-    choices:
-      - Conviction
-      - Dismissal
-    minlength: 1
-  - "Date of conviction/dismissal": conviction_dismissal_date
-    datatype: date
-    max: ${ today() }
-  - "Date of discharge from probation/completion of diversion or stay": discharge_probation_date
     datatype: date
     max: ${ today() }
 section: offense_to_expunge
@@ -940,7 +1069,12 @@ code: |
 ---
 question: |
   Were there any identifiable victims in this case?
-yesno: identifiable_victim
+fields:
+  - no label: identifiable_victim
+    datatype: radio
+    choices:
+      - Yes: identifiable_victim_yes
+      - No: identifiable_victim_no
 section: victim_info
 ---
 question: |
@@ -960,22 +1094,27 @@ yesno: victim_info.there_is_another
 id: OFP
 Continue button field: protective_order
 question: |
-  Protective Order
+  Protection, Restraining, or No-Contact Orders
 subquestion: |
-  Is there a current or prior order for protection, restraining order or other no contact order prohibiting me from contacting the victims?
+  Is there now, or has there ever been, an Order for Protection, Restraining Order, or other No-Contact Order prohibiting you from contacting the victims?
 fields:
-  - "no label": is_ofp
-    datatype: yesnoradio
+  - no label: is_ofp
+    datatype: radio
+    choices:
+      - Yes (Include copies of any orders with this Petition): is_ofp_yes
+      - No: is_ofp_no
+      - N/A (not applicable because there were no identifiable victims in this case): is_ofp_na
+    #none of the above: False
 section: is_ofp
 ---
 id: Personal rehabilitation
 Continue button field: personal_improvement
 question: |
   Personal Rehabilitation
+subquestion: |
+  Describe what steps you have taken since the time of the offense toward personal rehabilitation, including treatment, work, or other personal history that demonstrates rehabilitation.
 fields: 
-  - "Since this conviction or offense, I have taken the following steps toward personal rehabilitation, including treatment, work, community involvement, or other personal steps": personal_improvement
-    input type: area
-  - "Explain any mitigating or aggravating factors relating to the underlying crime, including your level of participation, the context and circumstances of the underlying crime and what risk, if any, you pose to individuals or society": mitigating_aggravating_factors
+  - "I have taken the following steps toward personal rehabilitation:": personal_improvement
     input type: area
 section: personal_improvement
 ---
@@ -984,13 +1123,136 @@ Continue button field: additional_requests
 question: |
   Additional Requests
 fields: 
-  - "I request that the court seal any private or confidential data submitted by the responding agencies or jurisdictions": is_confidential
-    datatype: yesno
-  - "I request that if expungement is ordered, each agency and jurisdiction that receives the order must send a letter to me at the address provided confirming receipt of the expungement order and that the record has been expunged": is_receipt_requested
-    datatype: yesno
+  - "Do you want to ask the court to seal any private or confidential data submitted by the responding agencies or other jurisdictions? [Minn. Stat. § 609A.03, subd. 3(d)]": is_confidential
+    datatype: radio
+    choices:
+      - Yes: is_confidential_yes
+      - No: is_confidential_no
+  - "Do you want to ask that, if an expungement is ordered, each agency and jurisdiction that receives the order must send a letter to you at the address provided confirming receipt of the expungement order and that the record has been expunged? [Minn. Stat. § 609A.03, subd. 8(b)]:": receipt_requested
+    datatype: radio
+    choices:
+      - Yes: receipt_requested_yes
+      - No: receipt_requested_no
 section: additional_requests
-# Assembly Line code insert of court and contact info. here
 ---
+id: Mitigating Factors
+Continue button field: mitigating_aggravating_factors
+question: |
+  Mitigating or Aggravating Factors
+fields:
+  - "Explain any mitigating or aggravating factors relating to the underlying crime, including your level of participation, the context and circumstances of the underlying crime, and what risk, if any, you pose to individuals or society": mitigating_aggravating_factors
+    input type: area
+section: mitigating_aggravating_factors
+---
+id: Notice of Hearing
+continue button field: notice_of_hearing
+question: |
+  Notice of Hearing
+subquestion: |
+  Notice To Law Enforcement/Government Agency/Prosecutor: Any objection to expungement in this case   shall be filed with the court as soon as possible, and within 60 days.
+  
+  You can obtain a hearing date from Court Administration to be inserted in this notice. This date must be more than 60 days from the date notice is mailed plus 3 days for mailing. 
+fields:
+   - "County": trial_court_county_1
+     code: sorted(the_courts.county_list())
+     maxlength: 37
+   - "Judicial District": trial_court_district
+     hint: e.g. 1st
+     help: |
+       There are 10 judicial districts in Minnesota.
+       **1st**: McLeod, Sibley, Carver, Scott, Dakota, Le Sueur, Goodhue
+       **2nd**: Ramsey    
+       **3rd**: Rice, Waseca, Steele, Dodge, Olmsted, Wabasha, Winona, Freeborn, Mower, Fillmore, Houston
+       **4th**: Hennepin
+       **5th**: Lincoln, Lyon, Redwood, Brown, Nicollet, Pipestone, Murray, Cottonwood, Watonwan, Blue Earth, Rock, Nobles, Jackson, Martin, Faribault
+       **6th**: St. Louis, Lake, Cook, Carlton
+       **7th**: Clay, Becker, Otter Tail, Wadena, Douglas, Todd, Morrison, Mille Lacs, Stearns, Benton
+       **8th**: Wilkin, Grant, Traverse, Big Stone, Stevens, Pope, Swift, Lac qui Parle, Kandiyohi, Chippewa, Meeker, Yellow Medicine, Renville
+       **9th**: Kittson, Roseau, Lake of the Woods, Marshall, Beltrami, Koochiching, Pennington, Red Lake, Poke, Clearwater, Norman, Mahnomen, Hubbard, Cass, Itasca, Crow Wing, Aitkin
+       **10th**: Pine, Kanabec, Sherburne, Isanti, Chisago, Anoka, Wright, Washington
+     maxlength: 21
+   - "Court File Number": docket_number
+     maxlength: 21
+   - "Hearing date": hearing_date
+     datatype: date
+   - "Hearing time": hearing_time
+     choices:
+       - 08:00 
+       - 08:15 
+       - 08:30 
+       - 08:45 
+       - 09:00 
+       - 09:15 
+       - 09:30 
+       - 09:45 
+       - 10:00 
+       - 10:15 
+       - 10:30 
+       - 10:45 
+       - 11:00 
+       - 11:15 
+       - 11:30 
+       - 11:45 
+       - 12:00 
+       - 12:15 
+       - 12:30 
+       - 12:45 
+       - 01:00 
+       - 01:15 
+       - 01:30 
+       - 01:45 
+       - 02:00 
+       - 02:15 
+       - 02:30 
+       - 02:45 
+       - 03:00 
+       - 03:15 
+       - 03:30 
+       - 03:45 
+       - 04:00 
+       - 04:15 
+       - 04:30 
+   - "a.m./p.m.": hearing_time_am_pm
+     datatype: radio
+     choices:
+       - a.m.
+       - p.m.
+     minlength: 1
+section: notice_of_hearing
+---
+id: hearing_type
+question: |
+  The hearing will be:
+fields:
+  - no label: hearing_type
+    datatype: radio
+    choices:
+      - By Zoom: hearing_type_zoom
+      - In Person: hearing_type_in_person
+---
+id: zoom_details
+question: |
+  Zoom Hearing Details
+subquestion: |
+  Please enter the details for your Zoom hearing.
+fields:
+  - Zoom Meeting ID: zoom_id
+    datatype: text
+  - Passcode: zoom_passcode
+    datatype: text
+---
+id: in_person_details
+question: |
+  In-Person Hearing Details
+subquestion: |
+  Please enter the details for your in-person hearing.
+fields:
+  - Courthouse Address: trial_court_address_on_one_line
+    datatype: text
+  - Courtroom Number: courtroom_number
+    datatype: text
+---
+# Assembly Line code insert of court and contact info. here
 code: |
   if the_courts.county_has_one_court(the_county):
     my_court = the_courts.county_court("my_court", the_county)
@@ -1046,6 +1308,7 @@ fields:
       But the friend must be someone you can rely on to give you a
       message.
 validation code: |
+  #Need to update code to reflect that if not mobile number, then look for other number. currently it requires both fields be populated. 
   if not phone_number_is_valid(users[0].mobile_number):
     validation_error("Please enter a phone number in the format (xxx) xxx-xxxx", field="users[0].mobile_number")
   if not phone_number_is_valid(users[0].phone_number):
@@ -1057,6 +1320,7 @@ validation code: |
     validation_error(word("You need to provide at least one contact method."), field="users[0].other_contact_method")
 section: contact_info
 ---
+#this is not triggering now that I added a question and allow downloading to the attachments block below.
 id: preview EXP102
 question: |
   Preview your form before you sign it
@@ -1072,6 +1336,7 @@ subquestion: |
   
   Remember to come back to this window to continue and sign your form.
 continue button field: EXP102_preview_question    
+#do we want to add the ability to email oneself these docs? 
 ---
 code: |
   signature_fields = ['users[0].signature']
@@ -1079,8 +1344,7 @@ code: |
 code: |
   # This is a placeholder for the addresses that will be searched
   # for matching address to court. Edit if court venue is based on 
-  # a different address than the user's
-  addresses_to_search = [user.address for user in users]
+  # a different address than the user's addresses_to_search = [user.address for user in users]
 ---
 id: EXP102 review screen
 event: review_EXP102
@@ -1103,20 +1367,6 @@ review:
     button: |
       **Defendent (first, middle, last)**:
       ${ defendent_name }
-  - Edit: hearing_date
-    button: |
-      **Hearing date**:
-      ${ hearing_date }
-  - Edit: hearing_time
-    button: |
-      **Hearing time**:
-      ${ hearing_time }
-  - Edit: trial_court
-    button: |
-      **trial_court**
-      % if defined("trial_court.address.county"):
-      * address: ${ trial_court.address.block() }
-      % endif
   - Edit: users_other[0]
     button: |
       **Users other name full**:
@@ -1167,41 +1417,56 @@ review:
     button: |
       **Conviction date**:
       ${ conviction_date_1 }
+  - Edit: past_request
+    button: |
+      ${ word(yesno(past_request)) }
   - Edit: prior_expungement_requests
     button: |
       **Prior Expungement Requests**:
       > ${ single_paragraph(prior_expungement_requests) }
   - Edit: is_dismissed
     button: |
-      **A criminal case against me for a controlled substance violation has been dismissed and and the proceedings have been discharged**:
+      **A criminal case against you for a controlled substance violation has been dismissed and the proceedings have been discharged. [Use Order Concerning Sealing/Expunging of Record - Minn. Stat. § 609A.02, subd. 1 or 2 (court form EXP106).]**:
       ${ word(yesno(is_dismissed)) }
   - Edit: is_juvenile
     button: |
-      **I was certified or referenced for prosecution as an adult for a crime I committed when I was a juvenile**:
+      **You were certified or referenced for prosecution as an adult for a crime you committed when you were a juvenile. [Use Order Concerning Sealing/Expunging of Record - Minn. Stat. § 609A.02, subd. 1 or 2 (court form EXP106).]**:
       ${ word(yesno(is_juvenile)) }
   - Edit: is_expunged
     button: |
-      **A criminal matter was resolved in my favor**:
+      **A criminal matter was resolved in your favor. [Use Order Concerning Sealing/Expunging of Records - Minn. Stat. § 609A.02, subd. 3 (court form EXP105).]**:
       ${ word(yesno(is_expunged)) }
   - Edit: is_programming
     button: |
-      **I successfully completed the terms of a diversion program or stay of adjudication and have not been charged with a new crime for at least one year since completion of the diversion program or stay of adjudication**:
+      **You successfully completed the terms of a diversion program or stay of adjudication, and you have not been charged with a new crime for at least one year since completion of the diversion program or stay of adjudication. [Use Order Concerning Sealing/Expunging of Records - Minn. Stat. § 609A.02, subd. 3 (court form EXP105).**:
       ${ word(yesno(is_programming)) }
   - Edit: is_petty_misdemeanor
     button: |
-      **I was convicted of or received a stayed sentence for a petty misdemeanor or misdemeanor and have not been convicted of a new crime for at least two years since discharge of the sentence for the crime**:
+      **You were convicted of a petty misdemeanor or misdemeanor, or the sentence imposed was within the limits provided by law for a misdemeanor, and you have not been convicted of a new crime for at least two years since discharge of the sentence for the crime. [Use Order Concerning Sealing/Expunging of Records - Minn. Stat. § 609A.02, subd. 3 (court form EXP105).]**:
       ${ word(yesno(is_petty_misdemeanor)) }
   - Edit: is_gross_misdemeanor
     button: |
-      **I was convicted of or received a stayed sentence for a gross misdemeanor and have not been convicted of a new crime for at least four years since discharge of the sentence for the crime**:
+      **You were convicted of a gross misdemeanor, or the sentence imposed was within the limits provided by law for a gross misdemeanor, and you have not been convicted of a new crime for at least three years since discharge of the sentence for the crime. [Use Order Concerning Sealing/Expunging of Records - Minn. Stat. § 609A.02, subd. 3 (court form EXP105)].**:
       ${ word(yesno(is_gross_misdemeanor)) }
+  - Edit: is_gross_misdemeanor_deemed_misd
+    button: |
+      **You were convicted of a gross misdemeanor that is deemed to be for a misdemeanor pursuant to Minn. Stat. § 609.13, subd. 2(2), and you have not been convicted of a new crime for at least three years since discharge of the sentence for the crime. [Use Order Concerning Sealing/Expunging of Records - Minn. Stat. § 609A.02, subd. 3 (court form EXP105)].**
+      ${ word(yesno(is_gross_misdemeanor_deemed_misd)) }
+  - Edit: is_felony_152
+    button: |
+      **You were convicted of a felony violation of Minn. Stat. § 152.025, and you have not been convicted of a new crime for at least four years since discharge of the sentence for the crime. [Use Order Concerning Sealing/Expunging of Records - Minn. Stat. § 609A.02, subd. 3 (court form EXP105)].**
+      ${ word(yesno(is_felony_152)) }
+  - Edit: is_felony_deemed_misd  
+    button: |
+      **You were convicted of a felony that is deemed to be for a gross misdemeanor or misdemeanor pursuant to Minn. Stat. § 609.13, subd. 1(2), and I have not been convicted of a new crime for at least five years since discharge of the sentence for the crime. [Use Order Concerning Sealing/Expunging of Records - Minn. Stat. § 609A.02, subd. 3 (court form EXP105)].**
+      ${ word(yesno(is_felony_deemed_misd)) }
   - Edit: is_felony
     button: |
-      **I was convicted of or received a stayed sentence for a felony violation of an offense listed in Minn. Stat. § 609A.02, subd. 3(b), and have not been convicted of a new crime for at least five years since discharge of the sentence for the crime**:
+      **You were convicted of a felony violation of an offense listed in Minn. Stat. § 609A.02, subd. 3(b), and have not been convicted of a new crime for at least four years since discharge of the sentence for the crime. [Use Order Concerning Sealing/Expunging of Records - Minn. Stat. § 609A.02, subd. 3 (court form EXP105)].**:
       ${ word(yesno(is_felony)) }
   - Edit: is_not_expungeable
     button: |
-      **I was convicted of an offense that does not qualify for expungement under Minn. Stat. § 609A.02, subd. 3, but I have rehabilitated myself. The benefit to me outweighs the disadvantage to the public and the burden on the court**:
+      **You were convicted of an offense that does not qualify for expungement under Minn. Stat. § 609A.02, subd. 3, but you believe you have rehabilitated yourself. You believe that the benefit to you outweighs the disadvantage to the public and the burden on the court. [Use Findings of Fact, Conclusions of Law and Order to Seal/Expunge Judicial Records Only (court form EXP107).]**:
       ${ word(yesno(is_not_expungeable)) }
   - Edit: docket_number
     button: |
@@ -1219,42 +1484,45 @@ review:
     button: |
       **Date of offense**:
       ${ offense_date }
-  - Edit: is_conviction_yes_is_conviction_no_1
-    button: |
-      **Conviction**:
-      ${ word(yesno(is_conviction_yes_is_conviction_no_1)) }
-  - Edit: conviction_date_1
-    button: |
-      **Dismissal**:
-      ${ word(yesno(conviction_date_1)) }
-  - Edit: discharge_probation_date
-    button: |
-      **Date of discharge from probation/completion of diversion or stay**:
-      ${ discharge_probation_date }
   - Edit: victim_info
     button: |
       **Victim Name(s)**:
       ${ victim_info }
   - Edit: is_ofp
     button: |
-      **There is current or prior order for protection, restraining order or other no contact order prohibiting me from contacting the victims**:
-      ${ word(yesnoradio(is_ofp)) }
+      **Is there now, or has there ever been, an Order for Protection, Restraining Order, or other No-Contact Order prohibiting you from contacting the victims?**:
+      ${ word(checkboxes(is_ofp)) }
   - Edit: personal_improvement
     button: |
-      **Steps toward personal rehabilitation, including treatment, work, community involvement, or other personal history**:
+      **I have taken the following steps toward personal rehabilitation:**:
       > ${ single_paragraph(personal_improvement) }
   - Edit: is_confidential
     button: |
-      **I request that the court seal any private or confidential data submitted by the responding agencies or jurisdictions**:
+      **Do you want to ask the court to seal any private or confidential data submitted by the responding agencies or other jurisdictions? [Minn. Stat. § 609A.03, subd. 3(d)]**:
       ${ word(yesno(is_confidential)) }
-  - Edit: is_receipt_requested
+  - Edit: receipt_requested
     button: |
-      **I request that if expungement is ordered, each agency and jurisdiction that receives the order must send a letter to me at the address provided confirming receipt of the expungement order and that the record has been expunged**:
-      ${ word(yesno(is_receipt_requested)) }
+      **Do you want to ask that, if an expungement is ordered, each agency and jurisdiction that receives the order must send a letter to you at the address provided confirming receipt of the expungement order and that the record has been expunged? [Minn. Stat. § 609A.03, subd. 8(b)]:**:
+      ${ word(yesno(receipt_requested)) }
   - Edit: mitigating_aggravating_factors
     button: |
-      **Explain any mitigating or aggravating factors relating to the underlying crime, including your level of participation, the context and circumstances of the underlying crime and what risk, if any, you pose to individuals or society**:
+      **Explain any mitigating or aggravating factors relating to the underlying crime, including your level of participation, the context and circumstances of the underlying crime, and what risk, if any, you pose to individuals or society**:
       > ${ single_paragraph(mitigating_aggravating_factors) }
+  - Edit: hearing_date
+    button: |
+      **Hearing date**:
+      ${ hearing_date }
+  - Edit: hearing_time
+    button: |
+      **Hearing time**:
+      ${ hearing_time }
+  #Add hearing_type info here
+  - Edit: trial_court
+    button: |
+      **trial_court**
+      % if defined("trial_court.address.county"):
+      * address: ${ trial_court.address.block() }
+      % endif
   - Edit: signature_date
     button: |
       **Date of signature**:
@@ -1263,6 +1531,7 @@ review:
     button: |
       **Trial court state**:
       ${ trial_court_state }
+  #Should this be moved up? not sure why alias is down here..
   - Edit: alias_name
     button: |
       **Other legal names or aliases**:
@@ -1351,10 +1620,11 @@ columns:
       row_item.charge_type_0 if defined("row_item.charge_type_0") else ""
   - Offense Date: |
       row_item.offense_date_1 if defined("row_item.offense_date_1") else ""
-  - Conviction: |
-      row_item.is_conviction_yes_is_conviction_no_1 if defined("row_item.is_conviction_yes_is_conviction_no_1") else ""
+  - Conviction?: |
+      row_item.is_conviction_yes_is_conviction_no_1 if defined("row_item.conviction_yes_is_conviction_no_1") else ""
   - Conviction Date: |
       row_item.conviction_date_1 if defined("row_item.conviction_date_1") else ""
+  #Is this the right code here? I deleted the last few lines and re-added them
 edit:
   - docket_number_2
   - trial_court_state_0
@@ -1416,18 +1686,30 @@ objects:
   - al_user_bundle: ALDocumentBundle.using(elements=[EXP102_post_interview_instructions,EXP102_attachment], filename="EXP102_Notice_of_Hearing_and_Petition_for_crim_expungement.pdf_package.pdf", title="All forms to download for your records", enabled=True)
   - al_court_bundle: ALDocumentBundle.using(elements=[EXP102_attachment], filename="EXP102_Notice_of_Hearing_and_Petition_for_crim_expungement.pdf_package.pdf", title="All forms to download for your records", enabled=True)
 ---
+mandatory: True
+question: You have completed the interview. 
+#subquestion:
+#  Here are your documents.
+#  
+#  ${ EXP102_post_interview_instructions[i] }
+#  ${ EXP102_attachment[i] }
+allow downloading: True
+zip filename: Criminal_Expungement.zip
 attachments:
-  - name: EXP102 post interview instructions
+#add ability to email docs https://docassemble.org/docs/documents.html#enable%20emailing
+  - name: Post interview instructions
     filename: Post-interview-instructions     
     variable name: EXP102_post_interview_instructions[i]        
     skip undefined: True
     docx template file: EXP102_next_steps.docx
-  - name: EXP102 attachment
+    editable: False
+  - name: Notice of Hearing and Petition for Criminal Expungement
     filename: EXP102_Notice_of_Hearing_and_Petition_for_crim_expungement.pdf 
     variable name: EXP102_attachment[i]        
     skip undefined: True
     pdf template file: EXP102_Notice_of_Hearing_and_Petition_for_crim_expungement.pdf 
-    fields:
+    editable: False
+    fields: #The names of the fields listed in 'fields' must correspond exactly with the names of the fields in the PDF file. While it is legal for a PDF file to contain more than one field with the same name, please note that docassemble is unable to populate such fields. You must give each field in your PDF file a unique name. The value on the left is the pdf mapped value. The value on the right is value of the variable/the transformed equivalent to map into the pdf field.
       - "trial_court_district": |
           % if trial_court_county_1 in ["Carver", "Dakota", "Goodhue", "Le Sueur", "McLeod", "Scott", "Sibley", "Dakota"]:
             First Judicial District
@@ -1448,59 +1730,118 @@ attachments:
           % elif trial_court_county_1 in ["Aitkin", "Beltrami", "Cass", "Clearwater", "Crow Wing", "Hubbard", "Itasca", "Kittson", "Koochiching", "Lake of the Woods", "Mahnomen", "Marshall", "Norman", "Pennington", "Polk", "Red Lake", "Roseau"]:
             Ninth Judicial District
           % endif
-      - "docket_number_1": ${ docket_number_1 }
+      - "docket_number": ${ docket_number } 
       - "trial_court_county_1": ${ trial_court_county_1 }
-      - "users_name_full1": ${ users_name_full1 }
+      - "defendant_name": ${ users[0].name.full() }
       - "hearing_date": ${ hearing_date }
       - "hearing_time": ${ hearing_time }
-      - "trial_court_address_on_one_line": ${ trial_court.address.on_one_line() }
-      - "users_other_name_full": ${ users_other[0] }
-      - "users_birthdate": ${ users[0].birthdate.format() }
-      - "users_address_on_one_line_1": ${ users_address_on_one_line_1 }
-      - "location": ${ location }
-      - "reason_for_expungement": ${EXP102_attachment.safe_value("reason_for_expungement")}
-      - "docket_number_2": ${ docket_number_2 }
-      - "trial_court_county_2": ${ trial_court_county_2 }
-      - "trial_court_state_0": ${ trial_court_state_0 }
-      - "charge_type_0": ${ charge_type_0 }
-      - "offense_date_1": ${ offense_date_1 }
-      - "is_conviction_yes is_conviction_no_1": ${ is_conviction_yes_is_conviction_no_1 }
-      - "conviction_date_1": ${ conviction_date_1 }
-      - "charge_type_2": ${ charge_type_2 }
-      - "prior_expungement_requests": ${EXP102_attachment.safe_value("prior_expungement_requests")}
-      - "is_dismissed": ${ is_dismissed }
-      - "is_juvenile": ${ is_juvenile }
-      - "is_expunged": ${ is_expunged }
-      - "is_programming": ${ is_programming }
-      - "is_petty_misdemeanor": ${ is_petty_misdemeanor }
-      - "is_gross_misdemeanor": ${ is_gross_misdemeanor }
-      - "is_felony": ${ is_felony }
-      - "is_not_expungeable": ${ is_not_expungeable }
+      - "hearing_time_am": ${ hearing_time_am_pm == "a.m." } 
+      - "hearing_time_pm": ${ hearing_time_am_pm == "p.m." }
+      - "hearing_type_zoom": ${ hearing_type == "hearing_type_zoom" }
+      - "hearing_type_in_person": ${ hearing_type == "hearing_type_in_person" }
+      - "zoom_id": ${ zoom_id } 
+      - "zoom_passcode": ${ zoom_passcode } 
+      - "trial_court_address_on_one_line": ${ trial_court_address_on_one_line } 
+      - "courtroom_number": ${ courtroom_number } 
+      - "users_name_first": ${ users[0].name.first } 
+      - "users_name_middle": ${ users[0].name.middle } 
+      - "users_name_last": ${ users[0].name.last } 
+      - "other_name": ${ alias_name[0] } #check that this works w/multiple names
+      - "birthdate": ${ users[0].birthdate.format() } 
+      - "users1_address_line_one": ${ users[0].address.address } 
+      - "users1_address_line_two": ${ users[0].address.line_two() }  
+      - "current_address_only": ${ address == "current_address_only" } #should 'address' be 'users[0].address.block()'? I'm not sure I'm collecting this correctly in the interview? At no point do I ask if it's the only address. I was just assuming it would capture this in the event that the user enters No to additional prior addresses. 
+      - "users1_address_on_one_line_1": ${ location[0] } 
+      - "users1_address_on_one_line_2": ${ location[1] } 
+      - "users1_address_on_one_line_3": ${ location[2] } 
+      - "reason_for_expungement": ${EXP102_attachment.safe_value("reason_for_expungement")} 
+      #the following fields are part of a table - how do I format that here?
+      #- "prior record": ${ prior_record } #Do I even need this field here since there is no checkbox on the form, it's just to determine whether to populate the table or not?
+      - "docket_number_2": ${ criminal_history[0].docket_number_2 } #not working. Should I be using criminal_history[i].docket_number_2 to match that of the fields where I collect this data? 
+      - "trial_court_county_2": ${ criminal_history[0].trial_court_county_2 } #not working
+      - "trial_court_state_0": ${ criminal_history[0].trial_court_state_0 } #not working
+      - "charge_type_0": ${ criminal_history[0].charge_type_0 } #not working
+      - "offense_date_1": ${ criminal_history[0].offense_date_1 } #not working
+      - "is_conviction_yes is_conviction_no_1": ${ criminal_history[0].is_conviction_yes_is_conviction_no_1 } #not working
+      - "conviction_date_1": ${ criminal_history[0].conviction_date_1 } #not working
+      - "docket_number_3": ${ criminal_history[0].docket_number_3 } #not working
+      - "trial_court_county_3": ${ criminal_history[0].trial_court_county_3 } #not working
+      - "trial_court_state_2": ${ criminal_history[0].trial_court_state_2 } #not working
+      - "charge_type_2": ${ criminal_history[0].charge_type_2 } #not working
+      #do I need to repeat this logic for each additional crime or will this capture all that were entered?
+      - "offense_date_2": ${ criminal_history[0].offense_date_2 } #not working
+      - "is_conviction_yes is_conviction_no_2": ${ criminal_history[0].is_conviction_yes_is_conviction_no_2 } #not working
+      - "conviction_date_2": ${ criminal_history[0].conviction_date_2 } #not working
+      - "docket_number_4": ${ criminal_history[0].docket_number_4 } #not working
+      - "trial_court_county_4": ${ criminal_history[0].trial_court_county_4 } #not working
+      - "trial_court_state_3": ${ criminal_history[0].trial_court_state_3 } #not working
+      - "charge_type_3": ${ criminal_history[0].charge_type_3 } #not working
+      - "offense_date_3": ${ criminal_history[0].offense_date_3 } #not working
+      - "is_conviction_yes is_conviction_no_3": ${ criminal_history[0].is_conviction_yes_is_conviction_no_3 } #not working
+      - "conviction_date_3": ${ criminal_history[0].conviction_date_3 } #not working
+      - "docket_number_5": ${ criminal_history[0].docket_number_5 } #not working
+      - "trial_court_county_5": ${ criminal_history[0].trial_court_county_5 } #not working
+      - "trial_court_state_4": ${ criminal_history[0].trial_court_state_4 } #not working
+      - "charge_type_4": ${ criminal_history[0].charge_type_4 } #not working
+      - "offense_date_4": ${ criminal_history[0].offense_date_4 } #not working
+      - "is_conviction_yes is_conviction_no_4": ${ criminal_history[0].is_conviction_yes_is_conviction_no_4 } #not working
+      - "conviction_date_4": ${ criminal_history[0].conviction_date_4 } #not working
+      - "docket_number_6": ${ criminal_history[0].docket_number_6 } #not working
+      - "trial_court_county_6": ${ criminal_history[0].trial_court_county_6 } #not working
+      - "trial_court_state_5": ${ criminal_history[0].trial_court_state_5 } #not working
+      - "charge_type_5": ${ criminal_history[0].charge_type_5 } #not working
+      - "offense_date_5": ${ criminal_history[0].offense_date_5 } #not working
+      - "is_conviction_yes is_conviction_no_5": ${ criminal_history[0].is_conviction_yes_is_conviction_no_5 } #not working
+      - "conviction_date_5": ${ criminal_history[0].conviction_date_5 } #not working
+      - "docket_number_7": ${ criminal_history[0].docket_number_7 } #not working
+      - "trial_court_county_7": ${ criminal_history[0].trial_court_county_7 } #not working
+      - "trial_court_state_6": ${ criminal_history[0].trial_court_state_6 } #not working
+      - "charge_type_6": ${ criminal_history[0].charge_type_6 } #not working
+      - "offense_date_6": ${ criminal_history[0].offense_date_6 } #not working
+      - "is_conviction_yes is_conviction_no_6": ${ criminal_history[0].is_conviction_yes_is_conviction_no_6 } #not working
+      - "conviction_date_6": ${ criminal_history[0].conviction_date_6 } #not working
+      - "past_request_yes": ${ past_request == "past_request_yes" } 
+      - "past_request_no": ${ past_request == "past_request_no" } 
+      - "prior_expungement_requests": ${EXP102_attachment.safe_value("prior_expungement_requests")} 
+      - "is_dismissed": ${ qualify_because == "is_dismissed" } #not working
+      - "is_juvenile": ${ qualify_because == "is_juvenile" } #not working
+      - "is_expunged": ${ qualify_because == "is_expunged" } #not working
+      - "is_programming": ${ qualify_because == "is_programming" } #not working
+      - "is_petty_misdemeanor": ${ qualify_because == "is_petty_misdemeanor" } #not working
+      - "is_gross_misdemeanor": ${ qualify_because == "is_gross_misdemeanor" } #not working
+      - "is_gross_misdemeanor_deemed_misd": ${ qualify_because == "is_gross_misdemeanor_deemed_misd" } #not working
+      - "is_felony_152": ${ qualify_because == "is_felony_152" } #not working
+      - "is_felony_deemed_misd": ${ qualify_because == "is_felony_deemed_misd" } #not working
+      - "is_felony": ${ qualify_because == "is_felony" } #not working
+      - "is_not_expungeable": ${ qualify_because == "is_not_expungeable" } #not working
       - "docket_number": ${ docket_number }
       - "offense_address_city": ${ offense_address_city }
       - "offense_type": ${ offense_type }
       - "offense_date": ${ offense_date }
-      - "conviction or a": ${ conviction_or_a }
-      - "dismissal Date of conviction or dismissal_1": ${ dismissal_Date_of_conviction_or_dismissal_1 }
-      - "conviction_dismissal_date": ${ conviction_dismissal_date }
-      - "discharge_probation_date": ${ discharge_probation_date }
-      - "other_parties_name_full_1": ${ other_parties_name_full_1 }
-      - "is_not_victim": ${ is_not_victim }
-      - "other_parties_name_full_2": ${ other_parties_name_full_2 }
-      - "is_ofp": ${ is_ofp }
+      - "identifiable_victim_yes": ${ identifiable_victim == "identifiable_victim_yes" } 
+      - "identifiable_victim_no": ${ identifiable_victim == "identifiable_victim_no" } 
+      #should the following two be updated to victim_info[i]? 
+      - "other_parties_name_full_1": ${ other_parties_name_full_1 } #not working 
+      - "other_parties_name_full_2": ${ other_parties_name_full_2 } #not working
+      - "is_ofp_yes": ${ is_ofp == "is_ofp_yes" } 
+      - "is_ofp_no": ${ is_ofp == "is_ofp_no" } 
+      - "is_ofp_na": ${ is_ofp == "is_ofp_na" } 
       - "personal_improvement": ${EXP102_attachment.safe_value("personal_improvement")}
-      - "is_confidential": ${ is_confidential }
-      - "is_receipt_requested": ${ is_receipt_requested }
+      - "is_confidential_yes": ${ is_confidential == "is_confidential_yes" } 
+      - "is_confidential_no": ${ is_confidential == "is_confidential_no" } 
+      - "receipt_requested_yes": ${ receipt_requested == "receipt_requested_yes" } 
+      - "receipt_requested_no": ${ receipt_requested == "receipt_requested_no" } 
       - "mitigating_aggravating_factors": ${EXP102_attachment.safe_value("mitigating_aggravating_factors")}
-      - "users1_signature": ${ users[0].signature_if_final(i) }
-      - "signature_date": ${ signature_date }
-      - "trial_court_county": ${ trial_court.address.county }
-      - "trial_court_state": ${ trial_court_state }
-      - "users_name_full2": ${ users_name_full2 }
-      - "users_address_line_one": ${ users[0].address.line_one() }
-      - "users_address_line_two": ${ users[0].address.line_two() }
+      - "users1_signature": ${ users[0].signature_if_final(i) } #not working but I also don't think this is included in the code as the user should sign post printing.
+      - "signature_date": ${ signature_date } 
+      - "trial_court_county": ${ trial_court_county_1 } #this part is working but state is not being included. How can I include county and state on one line?
+      - "trial_court_state": ${ trial_court_state } #not working. not actually being collected in the interview - only as part of the court_index that refers to the courts spreadsheet. 
+      - "users_name_full2": ${ users[0].name.full() } 
+      - "users1_address_line_one": ${ users[0].address.address } 
+      - "users1_address_line_two": ${ users[0].address.line_two() } 
       - "users_phone_number": ${ users[0].phone_number }
       - "users_email": ${ users[0].email }
+include attachment notice: False
 ---
 code: |
   EXP102_attachment.overflow_fields["reason_for_expungement"].overflow_trigger = 525
@@ -1508,7 +1849,7 @@ code: |
   EXP102_attachment.overflow_fields["prior_expungement_requests"].overflow_trigger = 518
   EXP102_attachment.overflow_fields["prior_expungement_requests"].label = "Prior Expungement Requests"
   EXP102_attachment.overflow_fields["personal_improvement"].overflow_trigger = 518
-  EXP102_attachment.overflow_fields["personal_improvement"].label = "Steps toward personal rehabilitation, including treatment, work, community involvement, or other personal history"
+  EXP102_attachment.overflow_fields["personal_improvement"].label = "I have taken the following steps toward personal rehabilitation:"
   EXP102_attachment.overflow_fields["mitigating_aggravating_factors"].overflow_trigger = 525
-  EXP102_attachment.overflow_fields["mitigating_aggravating_factors"].label = "Explain any mitigating or aggravating factors relating to the underlying crime, including your level of participation, the context and circumstances of the underlying crime and what risk, if any, you pose to individuals or society"
+  EXP102_attachment.overflow_fields["mitigating_aggravating_factors"].label = "Explain any mitigating or aggravating factors relating to the underlying crime, including your level of participation, the context and circumstances of the underlying crime, and what risk, if any, you pose to individuals or society."
   EXP102_attachment.overflow_fields.gathered = True
