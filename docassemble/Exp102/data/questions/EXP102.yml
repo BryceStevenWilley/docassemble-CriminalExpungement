@@ -812,73 +812,90 @@ Continue button field: qualify_because
 question: |
   Why do you qualify for an expungement?
 fields:
-  - no label: is_dismissed
+  - no label: qualify_because
     datatype: checkboxes
     choices:
       - A criminal case against you for a controlled substance violation has been dismissed and the proceedings have been discharged. [Use Order Concerning Sealing/Expunging of Record - Minn. Stat. § 609A.02, subd. 1 or 2 (court form EXP106).]: is_dismissed_yes
-    none of the above: False
-    required: False
-  - no label: is_juvenile
-    datatype: checkboxes
-    choices:
       - You were certified or referenced for prosecution as an adult for a crime you committed when you were a juvenile. [Use Order Concerning Sealing/Expunging of Record - Minn. Stat. § 609A.02, subd. 1 or 2 (court form EXP106).]: is_juvenile_yes
-    none of the above: False
-    required: False
-  - no label: is_expunged
-    datatype: checkboxes
-    choices:
       - A criminal matter was resolved in your favor. [Use Order Concerning Sealing/Expunging of Records - Minn. Stat. § 609A.02, subd. 3 (court form EXP105).]: is_expunged_yes
-    none of the above: False
-    required: False
-  - no label: is_programming
-    datatype: checkboxes
-    choices:
       - You successfully completed the terms of a diversion program or stay of adjudication, and you have not been charged with a new crime for at least one year since completion of the diversion program or stay of adjudication. [Use Order Concerning Sealing/Expunging of Records - Minn. Stat. § 609A.02, subd. 3 (court form EXP105).]: is_programming_yes
-    none of the above: False
-    required: False
-  - no label: is_petty_misdemeanor
-    datatype: checkboxes
-    choices:
       - You were convicted of a petty misdemeanor or misdemeanor, or the sentence imposed was within the limits provided by law for a misdemeanor, and you have not been convicted of a new crime for at least two years since discharge of the sentence for the crime. [Use Order Concerning Sealing/Expunging of Records - Minn. Stat. § 609A.02, subd. 3 (court form EXP105).]: is_petty_misdemeanor_yes
-    none of the above: False
-    required: False
-  - no label: is_gross_misdemeanor
-    datatype: checkboxes
-    choices:  
       - You were convicted of a gross misdemeanor, or the sentence imposed was within the limits provided by law for a gross misdemeanor, and you have not been convicted of a new crime for at least three years since discharge of the sentence for the crime. [Use Order Concerning Sealing/Expunging of Records - Minn. Stat. § 609A.02, subd. 3 (court form EXP105)].: is_gross_misdemeanor_yes
-    none of the above: False
-    required: False
-  - no label: is_gross_misdemeanor_deemed_misd
-    datatype: checkboxes
-    choices:
       - You were convicted of a gross misdemeanor that is deemed to be for a misdemeanor pursuant to Minn. Stat. § 609.13, subd. 2(2), and you have not been convicted of a new crime for at least three years since discharge of the sentence for the crime. [Use Order Concerning Sealing/Expunging of Records - Minn. Stat. § 609A.02, subd. 3 (court form EXP105)].: is_gross_misdemeanor_deemed_misd_yes
-    none of the above: False
-    required: False
-  - no label: is_felony_152
-    datatype: checkboxes
-    choices:
       - You were convicted of a felony violation of Minn. Stat. § 152.025, and you have not been convicted of a new crime for at least four years since discharge of the sentence for the crime. [Use Order Concerning Sealing/Expunging of Records - Minn. Stat. § 609A.02, subd. 3 (court form EXP105)].: is_felony_152_yes
-    none of the above: False
-    required: False
-  - no label: is_felony_deemed_misd
-    datatype: checkboxes
-    choices:
       - You were convicted of a felony that is deemed to be for a gross misdemeanor or misdemeanor pursuant to Minn. Stat. § 609.13, subd. 1(2), and I have not been convicted of a new crime for at least five years since discharge of the sentence for the crime. [Use Order Concerning Sealing/Expunging of Records - Minn. Stat. § 609A.02, subd. 3 (court form EXP105)].: is_felony_deemed_misd_yes
-    none of the above: False
-    required: False
-  - no label: is_felony
-    datatype: checkboxes
-    choices:
       - You were convicted of a felony violation of an offense listed in Minn. Stat. § 609A.02, subd. 3(b), and have not been convicted of a new crime for at least four years since discharge of the sentence for the crime. [Use Order Concerning Sealing/Expunging of Records - Minn. Stat. § 609A.02, subd. 3 (court form EXP105)].: is_felony_yes
-    none of the above: False
-    required: False
-  - no label: is_not_expungeable
-    datatype: checkboxes
-    choices:
       - You were convicted of an offense that does not qualify for expungement under Minn. Stat. § 609A.02, subd. 3, but you believe you have rehabilitated yourself. You believe that the benefit to you outweighs the disadvantage to the public and the burden on the court. [Use Findings of Fact, Conclusions of Law and Order to Seal/Expunge Judicial Records Only (court form EXP107).]: is_not_expungeable_yes
     none of the above: False
     required: False
     minlength: 1
+#  - no label: is_dismissed
+#    datatype: checkboxes
+#    choices:
+#      - A criminal case against you for a controlled substance violation has been dismissed and the proceedings have been discharged. [Use Order Concerning Sealing/Expunging of Record - Minn. Stat. § 609A.02, subd. 1 or 2 (court form EXP106).]: is_dismissed_yes
+#    none of the above: False
+#    required: False
+#  - no label: is_juvenile
+#    datatype: checkboxes
+#    choices:
+#      - You were certified or referenced for prosecution as an adult for a crime you committed when you were a juvenile. [Use Order Concerning Sealing/Expunging of Record - Minn. Stat. § 609A.02, subd. 1 or 2 (court form EXP106).]: is_juvenile_yes
+#    none of the above: False
+#    required: False
+#  - no label: is_expunged
+#    datatype: checkboxes
+#    choices:
+#      - A criminal matter was resolved in your favor. [Use Order Concerning Sealing/Expunging of Records - Minn. Stat. § 609A.02, subd. 3 (court form EXP105).]: is_expunged_yes
+#    none of the above: False
+#    required: False
+#  - no label: is_programming
+#    datatype: checkboxes
+#    choices:
+#      - You successfully completed the terms of a diversion program or stay of adjudication, and you have not been charged with a new crime for at least one year since completion of the diversion program or stay of adjudication. [Use Order Concerning Sealing/Expunging of Records - Minn. Stat. § 609A.02, subd. 3 (court form EXP105).]: is_programming_yes
+#    none of the above: False
+#    required: False
+#  - no label: is_petty_misdemeanor
+#    datatype: checkboxes
+#    choices:
+#      - You were convicted of a petty misdemeanor or misdemeanor, or the sentence imposed was within the limits provided by law for a misdemeanor, and you have not been convicted of a new crime for at least two years since discharge of the sentence for the crime. [Use Order Concerning Sealing/Expunging of Records - Minn. Stat. § 609A.02, subd. 3 (court form EXP105).]: is_petty_misdemeanor_yes
+#    none of the above: False
+#    required: False
+#  - no label: is_gross_misdemeanor
+#    datatype: checkboxes
+#    choices:  
+#      - You were convicted of a gross misdemeanor, or the sentence imposed was within the limits provided by law for a gross misdemeanor, and you have not been convicted of a new crime for at least three years since discharge of the sentence for the crime. [Use Order Concerning Sealing/Expunging of Records - Minn. Stat. § 609A.02, subd. 3 (court form EXP105)].: is_gross_misdemeanor_yes
+#    none of the above: False
+#    required: False
+#  - no label: is_gross_misdemeanor_deemed_misd
+#    datatype: checkboxes
+#    choices:
+#      - You were convicted of a gross misdemeanor that is deemed to be for a misdemeanor pursuant to Minn. Stat. § 609.13, subd. 2(2), and you have not been convicted of a new crime for at least three years since discharge of the sentence for the crime. [Use Order Concerning Sealing/Expunging of Records - Minn. Stat. § 609A.02, subd. 3 (court form EXP105)].: is_gross_misdemeanor_deemed_misd_yes
+#    none of the above: False
+#    required: False
+#  - no label: is_felony_152
+#    datatype: checkboxes
+#    choices:
+#      - You were convicted of a felony violation of Minn. Stat. § 152.025, and you have not been convicted of a new crime for at least four years since discharge of the sentence for the crime. [Use Order Concerning Sealing/Expunging of Records - Minn. Stat. § 609A.02, subd. 3 (court form EXP105)].: is_felony_152_yes
+#    none of the above: False
+#    required: False
+#  - no label: is_felony_deemed_misd
+#    datatype: checkboxes
+#    choices:
+#      - You were convicted of a felony that is deemed to be for a gross misdemeanor or misdemeanor pursuant to Minn. Stat. § 609.13, subd. 1(2), and I have not been convicted of a new crime for at least five years since discharge of the sentence for the crime. [Use Order Concerning Sealing/Expunging of Records - Minn. Stat. § 609A.02, subd. 3 (court form EXP105)].: is_felony_deemed_misd_yes
+#    none of the above: False
+#    required: False
+#  - no label: is_felony
+#    datatype: checkboxes
+#    choices:
+#      - You were convicted of a felony violation of an offense listed in Minn. Stat. § 609A.02, subd. 3(b), and have not been convicted of a new crime for at least four years since discharge of the sentence for the crime. [Use Order Concerning Sealing/Expunging of Records - Minn. Stat. § 609A.02, subd. 3 (court form EXP105)].: is_felony_yes
+#    none of the above: False
+#    required: False
+#  - no label: is_not_expungeable
+#    datatype: checkboxes
+#    choices:
+#      - You were convicted of an offense that does not qualify for expungement under Minn. Stat. § 609A.02, subd. 3, but you believe you have rehabilitated yourself. You believe that the benefit to you outweighs the disadvantage to the public and the burden on the court. [Use Findings of Fact, Conclusions of Law and Order to Seal/Expunge Judicial Records Only (court form EXP107).]: is_not_expungeable_yes
+#    none of the above: False
+#    required: False
+#minlength: 1
 section: qualify_because
 ---
 id: Offense I want to expunge
