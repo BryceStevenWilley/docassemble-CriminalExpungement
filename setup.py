@@ -43,10 +43,10 @@ def find_package_data(where='.', package='', exclude=standard_exclude, exclude_d
                 out.setdefault(package, []).append(prefix+name)
     return out
 
-setup(name='docassemble.Exp102',
+setup(name='docassemble.CriminalExpungement',
       version='1.0',
       description=('Notice of Hearing and Petition for Expungement'),
-      long_description='# docassemble.Exp102\r\n\r\nNotice of Hearing and Petition for Expungement\r\n\r\n## Author\r\n\r\nMinnesota Courts\r\n\r\n',
+      long_description='# docassemble.CriminalExpungement\r\n\r\nNotice of Hearing and Petition for Expungement\r\n\r\n## Author\r\n\r\nMinnesota Courts\r\n\r\n',
       long_description_content_type='text/markdown',
       author='Minnesota Courts',
       author_email='alsauber@mnlegalservices.org',
@@ -56,6 +56,6 @@ setup(name='docassemble.Exp102',
       namespace_packages=['docassemble'],
       install_requires=['docassemble.ALToolbox>=0.10.1', 'docassemble.AssemblyLine>=2.27.2', 'docassemble.BrandingMN', 'docassemble.GithubFeedbackForm>=0.4.0'],
       zip_safe=False,
-      package_data=find_package_data(where='docassemble/Exp102/', package='docassemble.Exp102'),
+      package_data=find_package_data(where='docassemble/CriminalExpungement/', package='docassemble.CriminalExpungement'),
      )
 
